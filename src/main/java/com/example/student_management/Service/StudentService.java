@@ -8,7 +8,6 @@ import com.example.student_management.DTO.StudentRequestDto;
 import com.example.student_management.Entity.Student;
 import com.example.student_management.Repository.StudentRepo;
 import com.example.student_management.DTO.StudentDto;
-import org.springframework.http.*;
 
 @Service
 public class StudentService {
@@ -19,7 +18,7 @@ public class StudentService {
         this.studentRepo = studentRepo;
     }
 
-    public ResponseEntity<StudentDto> addStudent(StudentRequestDto studentDto) {
+    public StudentDto addStudent(StudentRequestDto studentDto) {
         Student student = new Student();
         student.setName(studentDto.getName());
         student.setEmail(studentDto.getEmail());
@@ -32,7 +31,7 @@ public class StudentService {
         savedStudentDto.setEmail(savedStudent.getEmail());
         savedStudentDto.setDepartment(savedStudent.getDepartment());
         savedStudentDto.setAge(savedStudent.getAge());
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedStudentDto);
+        return savedStudentDto;
     }
 
     public List<StudentDto> getAllStudents(int page, int size) {
@@ -49,13 +48,21 @@ public class StudentService {
             }).toList();
 }
 
-    public Student getStudentById(Long id) {
-        return studentRepo.findById(id).orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
+    public StudentDto getStudentById(Long id) {
+        Student student = studentRepo.findById(id)
+                .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
+        StudentDto studentDto = new StudentDto();
+        studentDto.setName(student.getName());
+        studentDto.setEmail(student.getEmail());
+        studentDto.setDepartment(student.getDepartment());
+        studentDto.setAge(student.getAge());
+        return studentDto;
     }
 
-    public ResponseEntity<Void> deleteStudent(Long id) {
-        studentRepo.deleteById(id);
-        return ResponseEntity.noContent().build();
+    public Void deleteStudent(Long id) {
+       Student student = studentRepo.findById(id).orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
+        studentRepo.delete(student);
+        return null;
     }
 
     public StudentDto updateStudent(Long id, StudentRequestDto studentDto) {

@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.ResponseEntity;
-import com.example.student_management.Entity.Student;
 import com.example.student_management.Service.StudentService;
 import jakarta.validation.Valid;
 import com.example.student_management.DTO.StudentRequestDto;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.http.HttpStatus;
 
 
 
@@ -29,7 +29,8 @@ public class StudentController {
     
     @PostMapping("/add")
     public ResponseEntity<StudentDto> addStudent(@Valid @RequestBody StudentRequestDto studentDto) {
-        return studentService.addStudent(studentDto);
+        StudentDto student = studentService.addStudent(studentDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(student);
     }
 
     @GetMapping("/getall")
@@ -38,19 +39,21 @@ public class StudentController {
     }
 
     @GetMapping("/get/{id}")
-    public Student getStudentById(@PathVariable Long id) {
-        return studentService.getStudentById(id);
+    public ResponseEntity<StudentDto> getStudentById(@PathVariable Long id) {
+        StudentDto student = studentService.getStudentById(id);
+        return ResponseEntity.status(HttpStatus.OK).body(student);
     }
     
     
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-       return studentService.deleteStudent(id);
+        studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/update/{id}")
-    public String putMethodName(@PathVariable Long id, @RequestBody StudentRequestDto entity) {
-        studentService.updateStudent(id, entity);
-        return "Student updated successfully";
+    public ResponseEntity<StudentDto> updateStudent(@PathVariable Long id, @RequestBody StudentRequestDto details) {
+        StudentDto updatedStudent = studentService.updateStudent(id, details);
+        return ResponseEntity.status(HttpStatus.OK).body(updatedStudent);
     }
 }
